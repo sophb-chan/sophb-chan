@@ -2,6 +2,8 @@
 
 I'm Sophia (a.k.a. Soph), and I go by __she/they__ pronouns.
 
+**Notice**: I have a [Patreon](https://www.patreon.com/sophb) if you'd like to support my work.
+
 <details open>
 
 <summary><h2>Skills</h2></summary>
@@ -41,6 +43,17 @@ I'm Sophia (a.k.a. Soph), and I go by __she/they__ pronouns.
 And I'm not afraid to critique systems when they fail.
 
 <sub>(JavaScript... 👀)</sub>
+
+</details>
+
+<details>
+
+<summary><h3>Where I am outside of GitHub</h3></summary>
+
+- [Discord](https://discord.com/users/1077432194320040097)
+- [YouTube](https://youtube.com/@sophb.chan)
+- [Bluesky](https://bsky.app/profile/sophb-chan.bsky.social)
+- [Patreon](https://www.patreon.com/sophb)
 
 </details>
 
