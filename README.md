@@ -1,67 +1,72 @@
-hi, i'm Sophia, but you can call me by Soph, and my pronouns are she/they.
+# Hi! 🍃
 
-**note**: i've recently started a [patreon page](https://www.patreon.com/sophb), and i'd really appreciate if you supported me!
+I'm Sophia (a.k.a. Soph), and I go by __she/they__ pronouns.
 
+**Notice**: I have a [Patreon](https://www.patreon.com/sophb) if you'd like to support my work.
 
-## what i do
-- i'm a fully self-taught full-stack web developer
-- i use regex for anything related to patterns and parsing information from text
-- sound design for my web apps
-and much more, but it'd be overkill to list everything here
+<details open>
 
-## a bit about me
-if you have any issues with these, i recommend not working with me long-term.
+<summary><h2>Skills</h2></summary>
 
-- i have autism, ADHD, and a massive haystack of other issues
-  - and no, i'm not using this as some excuse
-  - (if i'm using the same "excuse" every time, then maybe i'm not lying, right you (silly) bigots?)
+## Languages
 
-- i'm very honest, sometimes brutally so, because telling the truth is better than lying and causing more issues in the future
-  - you have the right to act the same way towards me, too, it's unfair if i'm the only person that can act like that (and i'm not implying that this is a bad way to act)
+![HTML, JS, CSS, NodeJS, Regex, Python, Markdown, Bash](https://skillicons.dev/icons?i=html,js,css,nodejs,regex,python,markdown,bash "HTML, JS, CSS, NodeJS, Regex, Python, Markdown, Bash")
 
-- i'm never afraid to disagree to unrealistic expectations from society
+## Tools
 
-- i use AI as a TOOL, like EVERYONE should, i don't use it to REPLACE me and my work (some people might get mad if i don't clarify that)
+![Git, GitHub, GitLab, Vercel, npm, Discord, VS Code, Debian](https://skillicons.dev/icons?i=git,github,gitlab,vercel,npm,discord,vscode,debian "GitHub, Vercel, npm, Discord, VS Code, Debian")
 
-## what programming languages (and markup langages apparently) i know
-- JavaScript
-- HTML
-- CSS
-- Bash (learning)
-- A reasonable bit of Python
+(+ GNU nano & OpenCode)
 
-## my interests
-- i'm interested in:
-  - dynamic systems
-  - automation
-  - low-level system interactions and architectures
-  - programming language syntax
-  - pushing programming languages to their limits (RIP CPU usage)
-  - UI, UX and sound design
+## Tasks
 
-- some other interests include:
-  - linguistics
-  - music and color theory
-  - audio shenanigans
-  - old computers and oldskool demos
-  - art (though it's not my forte)
-  - chemistry
-  - philosophy
-  - math
+- UI & UX design
+- Sound design
+- Logo/Visual design (vector)
+- Code Optimization
+  - Codebase Cleanup
 
-- my hobbies are:
-  - programming
-  - speedcubing
-  - music production
-  - messing around with colors
-  - web design
+</details>
 
+<details>
 
-## notable projects
-- Teal - chatbot for Multiplayer Piano (MPP) (now defunct)
-- my site (now defunct)
-- TealMIDIPlayer - userscript for MPP that plays MIDI files, based on Teal's MIDI player (hence the name)
-- /chat - chatting platform hosted on my site (now defunct, could come back tho)
-- Project Noema - web-based, easily modifiable console environment
+<summary><h3>About me</h3></summary>
 
-![Profile View Counter](https://komarev.com/ghpvc/?username=sophb-chan)
+- **Gender**: Female (transgender)
+- **Age**: 18
+- **Paid job(s)**: None
+- **Unpaid job(s)**:
+  - Founder of [PRISM](https://prism-hub.vercel.app/#about)
+  - Developer [OnlineSequencer](https://github.com/onlinesequencer)
+- **My stance on AI**? Use it as a tool, not a replacement for humans. (Following [the 0rwx framework](https://0rwx.com/), (AI:W) at maximum.)
+
+And I'm not afraid to critique systems when they fail.
+
+<sub>(JavaScript... 👀)</sub>
+
+</details>
+
+<details>
+
+<summary><h3>Where I am outside of GitHub</h3></summary>
+
+- [Discord](https://discord.com/users/1077432194320040097)
+- [YouTube](https://youtube.com/@sophb.chan)
+- [Bluesky](https://bsky.app/profile/sophb-chan.bsky.social)
+- [Patreon](https://www.patreon.com/sophb)
+
+</details>
+
+<details>
+
+<summary><h3>Other Interests</h3></summary>
+
+- Psychology
+- Music production
+- Art
+
+</details>
+
+---
+
+[![My GitHub Stats](https://github-stats-extended.vercel.app/api?username=sophb-chan&custom_title=My%20GitHub%20Stats&show=reviews%2Cdiscussions_started%2Cdiscussions_answered%2Cprs_merged%2Cprs_merged_percentage%2Cprs_commented%2Cprs_reviewed%2Cissues_commented%2Ccontributions%2Call_time_contribs&show_icons=true&disable_animations=true&theme=vue-dark)](https://github-stats-extended.vercel.app/api?username=sophb-chan&custom_title=My%20GitHub%20Stats&show=reviews%2Cdiscussions_started%2Cdiscussions_answered%2Cprs_merged%2Cprs_merged_percentage%2Cprs_commented%2Cprs_reviewed%2Cissues_commented%2Ccontributions%2Call_time_contribs&show_icons=true&disable_animations=true&theme=vue-dark)
