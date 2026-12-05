@@ -92,8 +92,7 @@ jobs:
                   continue
               fi
 
-              variant="${BASH_REMATCH[2]}"
-              tp="${BASH_REMATCH[4]}"
+              variant="${BASH_REMATCH[1]}"
 
               [[ -z "$res" ]] && continue
 
