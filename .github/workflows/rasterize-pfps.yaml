@@ -75,7 +75,7 @@ jobs:
           echo "Output resolutions: ${OUTPUT_RESES[*]}"
           echo "Valid resolutions (kept): $FULL_VALID_LIST"
           echo "ImageMagick binary: $IM"
-          echo "Identifier command: $ID_CMD\n"
+          echo "Identifier command: $ID_CMD"
 
           cd "$PFP_DIR"
 
@@ -83,9 +83,9 @@ jobs:
           deleted=0
 
           # ── Step 1: Generate missing variants from source vector images ──
-          echo "=== Step 1: Generating missing variants ==="
+          echo -e "\n=== Step 1: Generating missing rasters ==="
           for f in *.svg; do
-              # [[ -f "$f" ]] || continue
+              [[ -f "$f" ]] || continue
               base="${f%.svg}"
 
               if [[ ! "$base" =~ ^pfp_([a-z]+)?$ ]]; then
@@ -126,7 +126,7 @@ jobs:
           done
 
           # ── Step 2: Delete PNGs whose resolution isn't valid ──
-          echo "\n=== Step 2: Deleting invalid-resolution PNGs ==="
+          echo -e "\n=== Step 2: Deleting invalid-resolution PNGs ==="
           for f in *.png; do
               [[ -f "$f" ]] || continue
               base="${f%.png}"
@@ -154,7 +154,7 @@ jobs:
           done
 
           # ── Step 3: Orphan cleanup - delete variants whose source is gone ──
-          echo "\n=== Step 3: Cleaning up orphans ==="
+          echo -e "\n=== Step 3: Cleaning up orphans ==="
           for f in *.png; do
               [[ -f "$f" ]] || continue
               base="${f%.png}"
@@ -175,7 +175,7 @@ jobs:
               fi
           done
 
-          echo "\n::notice::Generated $generated, deleted $deleted"
+          echo -e "\n::notice::Generated $generated, deleted $deleted"
 
       - name: Commit and push
         run: |
