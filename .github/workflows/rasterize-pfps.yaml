@@ -1,4 +1,4 @@
-name: Resize PFPs
+name: Rasterize PFPs
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: resize-pfps
+  group: rasterize-pfps
   cancel-in-progress: true
 
 jobs:
@@ -46,83 +46,93 @@ jobs:
           python3 - << 'PYEOF'
           import os
           import tomllib
-          
+
           with open('pfps/CONVERSION_MAP.toml', 'rb') as f:
               cfg = tomllib.load(f)
-          
+
           with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
               out.write(f"source_res={cfg['source_res']}\n")
               out.write(f"output_reses={' '.join(map(str, cfg['output_reses']))}\n")
           PYEOF
 
-      - name: Sync PFP resolutions
+      - name: Rasterize PFPs
         env:
           IM: ${{ steps.im.outputs.bin }}
-          SOURCE_RES: ${{ steps.config.outputs.source_res }}
           OUTPUT_RESES_STR: ${{ steps.config.outputs.output_reses }}
         run: |
           set -euo pipefail
 
           PFP_DIR="pfps"
           read -ra OUTPUT_RESES <<< "$OUTPUT_RESES_STR"
-          FULL_VALID_LIST="$SOURCE_RES ${OUTPUT_RESES[*]}"
+          FULL_VALID_LIST="${OUTPUT_RESES[*]}"
+
+          if [[ "$IM" == 'convert' ]]; then
+              ID_CMD='identify'
+          else
+              ID_CMD='magick identify'
+          fi
 
           echo "=== Configuration ==="
-          echo "Source resolution: $SOURCE_RES"
           echo "Output resolutions: ${OUTPUT_RESES[*]}"
           echo "Valid resolutions (kept): $FULL_VALID_LIST"
           echo "ImageMagick binary: $IM"
-          echo ""
+          echo "Identifier command: $ID_CMD\n"
 
           cd "$PFP_DIR"
 
           generated=0
           deleted=0
 
-          # ── Step 1: Generate missing variants from source-resolution images ──
+          # ── Step 1: Generate missing variants from source vector images ──
           echo "=== Step 1: Generating missing variants ==="
-          for f in *.png; do
-              [[ -f "$f" ]] || continue
-              base="${f%.png}"
+          for f in *.svg; do
+              # [[ -f "$f" ]] || continue
+              base="${f%.svg}"
 
-              if [[ ! "$base" =~ ^pfp_(([a-z]+)_)?([0-9]+)(tp)?(us)?$ ]]; then
+              if [[ ! "$base" =~ ^pfp_([a-z]+)?$ ]]; then
                   continue
               fi
 
               variant="${BASH_REMATCH[2]}"
-              res="${BASH_REMATCH[3]}"
               tp="${BASH_REMATCH[4]}"
-              us="${BASH_REMATCH[5]}"
 
               [[ -z "$res" ]] && continue
 
-              if [[ "$res" != "$SOURCE_RES" ]]; then
-                  continue
-              fi
-
               for target_res in "${OUTPUT_RESES[@]}"; do
                   if [[ -n "$variant" ]]; then
-                      target="pfp_${variant}_${target_res}${tp:+tp}${us:+us}.png"
+                      target="pfp_${variant}_${target_res}.png"
+                      target_tp="pfp_${variant}_${target_res}tp.png"
                   else
-                      target="pfp_${target_res}${tp:+tp}${us:+us}.png"
+                      target="pfp_${target_res}.png"
+                      target_tp="pfp_${target_res}tp.png"
                   fi
 
                   if [[ ! -f "$target" ]]; then
-                      echo "  Generating: $target (from $f)"
-                      "$IM" "$f" -filter point -resize "${target_res}x${target_res}" "$target"
+                      echo "  Generating: $target & $target_tp (from $f)"
+
+                      ## Get DPI of source vector
+                      read -r w h dpi < <("${ID_CMD[@]}" -format "%w %h %[resolution.x]" "$f")
+                      [[ -z "${dpi:-}" || "$dpi" == "0" ]] && dpi=96
+
+                      ## Calculate density needed for a clear image
+                      max_dim=$(( w > h ? w : h ))
+                      density=$(awk "BEGIN { printf \"%.2f\", $dpi * $target_res / $max_dim }")
+
+                      ## Generate rasters
+                      "$IM" -background white -density "$density" "$f" -resize "${target_res}x${target_res}" -flatten "$target"
+                      "$IM" -background none -density "$density" "$f" -resize "${target_res}x${target_res}" "$target_tp"
                       ((generated++)) || true
                   fi
               done
           done
 
           # ── Step 2: Delete PNGs whose resolution isn't valid ──
-          echo ""
-          echo "=== Step 2: Deleting invalid-resolution PNGs ==="
+          echo "\n=== Step 2: Deleting invalid-resolution PNGs ==="
           for f in *.png; do
               [[ -f "$f" ]] || continue
               base="${f%.png}"
 
-              if [[ ! "$base" =~ ^pfp_(([a-z]+)_)?([0-9]+)(tp)?(us)?$ ]]; then
+              if [[ ! "$base" =~ ^pfp_(([a-z]+)_)?([1-9][0-9]*)(tp)?$ ]]; then
                   continue
               fi
 
@@ -144,25 +154,20 @@ jobs:
               fi
           done
 
-          # ── Step 3: Orphan cleanup — delete variants whose source is gone ──
-          echo ""
-          echo "=== Step 3: Cleaning up orphans ==="
+          # ── Step 3: Orphan cleanup - delete variants whose source is gone ──
+          echo "\n=== Step 3: Cleaning up orphans ==="
           for f in *.png; do
               [[ -f "$f" ]] || continue
               base="${f%.png}"
 
-              if [[ ! "$base" =~ ^pfp_(([a-z]+)_)?([0-9]+)(tp)?$ ]]; then
+              if [[ ! "$base" =~ ^pfp_(([a-z]+)_)?([1-9][0-9]*)(tp)?$ ]]; then
                   continue
               fi
 
               variant="${BASH_REMATCH[2]}"
               tp="${BASH_REMATCH[4]}"
 
-              if [[ -n "$variant" ]]; then
-                  source_img="pfp_${variant}_${SOURCE_RES}${tp:+tp}.png"
-              else
-                  source_img="pfp_${SOURCE_RES}${tp:+tp}.png"
-              fi
+              source_img="pfp_${variant}.svg"
 
               if [[ ! -f "$source_img" ]]; then
                   echo "  Deleting: $f (orphan — source $source_img missing)"
@@ -171,8 +176,7 @@ jobs:
               fi
           done
 
-          echo ""
-          echo "::notice::Generated $generated, deleted $deleted"
+          echo "\n::notice::Generated $generated, deleted $deleted"
 
       - name: Commit and push
         run: |
