@@ -64,7 +64,7 @@ jobs:
           PFP_DIR="pfps"
           read -ra OUTPUT_RESES <<< "$OUTPUT_RESES_STR"
 
-          if [[ "$IM" == 'convert' ]]; then
+          if command -v identify &>/dev/null; then
               ID_CMD='identify'
           else
               ID_CMD='magick identify'
