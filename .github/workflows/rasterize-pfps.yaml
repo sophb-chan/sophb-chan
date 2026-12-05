@@ -63,7 +63,6 @@ jobs:
 
           PFP_DIR="pfps"
           read -ra OUTPUT_RESES <<< "$OUTPUT_RESES_STR"
-          FULL_VALID_LIST="${OUTPUT_RESES[*]}"
 
           if [[ "$IM" == 'convert' ]]; then
               ID_CMD='identify'
@@ -73,7 +72,6 @@ jobs:
 
           echo "=== Configuration ==="
           echo "Output resolutions: ${OUTPUT_RESES[*]}"
-          echo "Valid resolutions (kept): $FULL_VALID_LIST"
           echo "ImageMagick binary: $IM"
           echo "Identifier command: $ID_CMD"
 
@@ -85,16 +83,17 @@ jobs:
           # ── Step 1: Generate missing variants from source vector images ──
           echo -e "\n=== Step 1: Generating missing rasters ==="
           for f in *.svg; do
+              echo "$f"
               [[ -f "$f" ]] || continue
               base="${f%.svg}"
 
+              echo "$base"
               if [[ ! "$base" =~ ^pfp_([a-z]+)?$ ]]; then
                   continue
               fi
 
               variant="${BASH_REMATCH[1]}"
-
-              [[ -z "$res" ]] && continue
+              echo "$variant"
 
               for target_res in "${OUTPUT_RESES[@]}"; do
                   if [[ -n "$variant" ]]; then
