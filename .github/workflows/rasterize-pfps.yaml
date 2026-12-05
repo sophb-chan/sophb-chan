@@ -19,26 +19,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Detect or install ImageMagick
-        id: im
-        run: |
-          if command -v magick &>/dev/null; then
-            echo "bin=magick" >> $GITHUB_OUTPUT
-          elif command -v convert &>/dev/null; then
-            echo "bin=convert" >> $GITHUB_OUTPUT
-          else
-            echo "Installing ImageMagick..."
-            sudo apt-get update
-            sudo apt-get install -y imagemagick
-            if command -v magick &>/dev/null; then
-              echo "bin=magick" >> $GITHUB_OUTPUT
-            elif command -v convert &>/dev/null; then
-              echo "bin=convert" >> $GITHUB_OUTPUT
-            else
-              echo "::error::ImageMagick not found after install"
-              exit 1
-            fi
-          fi
+      - name: Setup ImageMagick 7
+        uses: mfinelli/setup-imagemagick@v8
+        with:
+          cache: true
+          install-libfuse2: true
 
       - name: Parse config from pfps/CONVERSION_MAP.toml
         id: config
@@ -64,36 +49,25 @@ jobs:
           PFP_DIR="pfps"
           read -ra OUTPUT_RESES <<< "$OUTPUT_RESES_STR"
 
-          if command -v identify &>/dev/null; then
-              ID_CMD='identify'
-          else
-              ID_CMD='magick identify'
-          fi
-
           echo "=== Configuration ==="
           echo "Output resolutions: ${OUTPUT_RESES[*]}"
-          echo "ImageMagick binary: $IM"
-          echo "Identifier command: $ID_CMD"
 
           cd "$PFP_DIR"
 
           generated=0
           deleted=0
 
-          # ── Step 1: Generate missing variants from source vector images ──
+          ## Step 1 ##
           echo -e "\n=== Step 1: Generating missing rasters ==="
           for f in *.svg; do
-              echo "$f"
               [[ -f "$f" ]] || continue
               base="${f%.svg}"
 
-              echo "$base"
               if [[ ! "$base" =~ ^(pfp_)?([a-z]+)?$ ]]; then
                   continue
               fi
 
               variant="${BASH_REMATCH[2]}"
-              echo "$variant"
 
               for target_res in "${OUTPUT_RESES[@]}"; do
                   if [[ -n "$variant" ]]; then
@@ -108,7 +82,7 @@ jobs:
                       echo "  Generating: $target & $target_tp (from $f)"
 
                       ## Get DPI of source vector
-                      read -r w h dpi < <("${ID_CMD[@]}" -format "%w %h %[resolution.x]" "$f")
+                      read -r w h dpi < <(magick identify -format "%w %h %[resolution.x]" -- "$f")
                       [[ -z "${dpi:-}" || "$dpi" == "0" ]] && dpi=96
 
                       ## Calculate density needed for a clear image
@@ -116,15 +90,15 @@ jobs:
                       density=$(awk "BEGIN { printf \"%.2f\", $dpi * $target_res / $max_dim }")
 
                       ## Generate rasters
-                      "$IM" -background white -density "$density" "$f" -resize "${target_res}x${target_res}" -flatten "$target"
-                      "$IM" -background none -density "$density" "$f" -resize "${target_res}x${target_res}" "$target_tp"
+                      magick convert -background white -density "$density" "$f" -resize "${target_res}x${target_res}" -flatten "$target"
+                      magick convert -background none -density "$density" "$f" -resize "${target_res}x${target_res}" "$target_tp"
                       ((generated++)) || true
                   fi
               done
           done
 
-          # ── Step 2: Delete PNGs whose resolution isn't valid ──
-          echo -e "\n=== Step 2: Deleting invalid-resolution PNGs ==="
+          ## Step 2 ##
+          echo -e "\n=== Step 2: Deleting rasters with invalid resolution ==="
           for f in *.png; do
               [[ -f "$f" ]] || continue
               base="${f%.png}"
@@ -151,7 +125,7 @@ jobs:
               fi
           done
 
-          # ── Step 3: Orphan cleanup - delete variants whose source is gone ──
+          ## Step 3 ##
           echo -e "\n=== Step 3: Cleaning up orphans ==="
           for f in *.png; do
               [[ -f "$f" ]] || continue
