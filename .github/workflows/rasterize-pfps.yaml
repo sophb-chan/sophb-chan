@@ -88,20 +88,20 @@ jobs:
               base="${f%.svg}"
 
               echo "$base"
-              if [[ ! "$base" =~ ^pfp_([a-z]+)?$ ]]; then
+              if [[ ! "$base" =~ ^(pfp_)?([a-z]+)?$ ]]; then
                   continue
               fi
 
-              variant="${BASH_REMATCH[1]}"
+              variant="${BASH_REMATCH[2]}"
               echo "$variant"
 
               for target_res in "${OUTPUT_RESES[@]}"; do
                   if [[ -n "$variant" ]]; then
-                      target="pfp_${variant}_${target_res}.png"
-                      target_tp="pfp_${variant}_${target_res}tp.png"
+                      target="${variant}_${target_res}.png"
+                      target_tp="${variant}_${target_res}tp.png"
                   else
-                      target="pfp_${target_res}.png"
-                      target_tp="pfp_${target_res}tp.png"
+                      target="${target_res}.png"
+                      target_tp="${target_res}tp.png"
                   fi
 
                   if [[ ! -f "$target" ]]; then
