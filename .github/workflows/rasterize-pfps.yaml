@@ -51,7 +51,6 @@ jobs:
               cfg = tomllib.load(f)
 
           with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
-              out.write(f"source_res={cfg['source_res']}\n")
               out.write(f"output_reses={' '.join(map(str, cfg['output_reses']))}\n")
           PYEOF
 
